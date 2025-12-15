@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.item_coupon.mapper.ItemCouponMapper">
+    
+    <resultMap type="ItemCoupon" id="ItemCouponResult">
+        <result property="couponId"    column="coupon_id"    />
+        <result property="targetItemId"    column="target_item_id"    />
+        <result property="value"    column="value"    />
+    </resultMap>
+
+    <sql id="selectItemCouponVo">
+        select coupon_id, target_item_id, value from item_coupon
+    </sql>
+
+    <select id="selectItemCouponList" parameterType="ItemCoupon" resultMap="ItemCouponResult">
+        <include refid="selectItemCouponVo"/>
+        <where>  
+            <if test="targetItemId != null  and targetItemId != ''"> and target_item_id = #{targetItemId}</if>
+            <if test="value != null "> and value = #{value}</if>
+        </where>
+    </select>
+    
+    <select id="selectItemCouponByCouponId" parameterType="String" resultMap="ItemCouponResult">
+        <include refid="selectItemCouponVo"/>
+        where coupon_id = #{couponId}
+    </select>
+
+    <insert id="insertItemCoupon" parameterType="ItemCoupon">
+        insert into item_coupon
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="couponId != null">coupon_id,</if>
+            <if test="targetItemId != null and targetItemId != ''">target_item_id,</if>
+            <if test="value != null">value,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="couponId != null">#{couponId},</if>
+            <if test="targetItemId != null and targetItemId != ''">#{targetItemId},</if>
+            <if test="value != null">#{value},</if>
+         </trim>
+    </insert>
+
+    <update id="updateItemCoupon" parameterType="ItemCoupon">
+        update item_coupon
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="targetItemId != null and targetItemId != ''">target_item_id = #{targetItemId},</if>
+            <if test="value != null">value = #{value},</if>
+        </trim>
+        where coupon_id = #{couponId}
+    </update>
+
+    <delete id="deleteItemCouponByCouponId" parameterType="String">
+        delete from item_coupon where coupon_id = #{couponId}
+    </delete>
+
+    <delete id="deleteItemCouponByCouponIds" parameterType="String">
+        delete from item_coupon where coupon_id in 
+        <foreach item="couponId" collection="array" open="(" separator="," close=")">
+            #{couponId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cash_coupon.mapper.CashCouponMapper">
+    
+    <resultMap type="CashCoupon" id="CashCouponResult">
+        <result property="couponId"    column="coupon_id"    />
+        <result property="value"    column="value"    />
+    </resultMap>
+
+    <sql id="selectCashCouponVo">
+        select coupon_id, value from cash_coupon
+    </sql>
+
+    <select id="selectCashCouponList" parameterType="CashCoupon" resultMap="CashCouponResult">
+        <include refid="selectCashCouponVo"/>
+        <where>  
+            <if test="value != null "> and value = #{value}</if>
+        </where>
+    </select>
+    
+    <select id="selectCashCouponByCouponId" parameterType="String" resultMap="CashCouponResult">
+        <include refid="selectCashCouponVo"/>
+        where coupon_id = #{couponId}
+    </select>
+
+    <insert id="insertCashCoupon" parameterType="CashCoupon">
+        insert into cash_coupon
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="couponId != null">coupon_id,</if>
+            <if test="value != null">value,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="couponId != null">#{couponId},</if>
+            <if test="value != null">#{value},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCashCoupon" parameterType="CashCoupon">
+        update cash_coupon
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="value != null">value = #{value},</if>
+        </trim>
+        where coupon_id = #{couponId}
+    </update>
+
+    <delete id="deleteCashCouponByCouponId" parameterType="String">
+        delete from cash_coupon where coupon_id = #{couponId}
+    </delete>
+
+    <delete id="deleteCashCouponByCouponIds" parameterType="String">
+        delete from cash_coupon where coupon_id in 
+        <foreach item="couponId" collection="array" open="(" separator="," close=")">
+            #{couponId}
+        </foreach>
+    </delete>
+</mapper>

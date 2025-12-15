@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.order.mapper.OrderMapper">
+    
+    <resultMap type="Order" id="OrderResult">
+        <result property="orderId"    column="order_id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="originalPrice"    column="original_price"    />
+        <result property="finalPrice"    column="final_price"    />
+        <result property="usedCouponId"    column="used_coupon_id"    />
+        <result property="creationDate"    column="creation_date"    />
+    </resultMap>
+
+    <sql id="selectOrderVo">
+        select order_id, customer_id, original_price, final_price, used_coupon_id, creation_date from order
+    </sql>
+
+    <select id="selectOrderList" parameterType="Order" resultMap="OrderResult">
+        <include refid="selectOrderVo"/>
+        <where>  
+            <if test="customerId != null  and customerId != ''"> and customer_id = #{customerId}</if>
+            <if test="originalPrice != null "> and original_price = #{originalPrice}</if>
+            <if test="finalPrice != null "> and final_price = #{finalPrice}</if>
+            <if test="usedCouponId != null  and usedCouponId != ''"> and used_coupon_id = #{usedCouponId}</if>
+            <if test="creationDate != null "> and creation_date = #{creationDate}</if>
+        </where>
+    </select>
+    
+    <select id="selectOrderByOrderId" parameterType="String" resultMap="OrderResult">
+        <include refid="selectOrderVo"/>
+        where order_id = #{orderId}
+    </select>
+
+    <insert id="insertOrder" parameterType="Order">
+        insert into order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="customerId != null and customerId != ''">customer_id,</if>
+            <if test="originalPrice != null">original_price,</if>
+            <if test="finalPrice != null">final_price,</if>
+            <if test="usedCouponId != null">used_coupon_id,</if>
+            <if test="creationDate != null">creation_date,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="customerId != null and customerId != ''">#{customerId},</if>
+            <if test="originalPrice != null">#{originalPrice},</if>
+            <if test="finalPrice != null">#{finalPrice},</if>
+            <if test="usedCouponId != null">#{usedCouponId},</if>
+            <if test="creationDate != null">#{creationDate},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOrder" parameterType="Order">
+        update order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null and customerId != ''">customer_id = #{customerId},</if>
+            <if test="originalPrice != null">original_price = #{originalPrice},</if>
+            <if test="finalPrice != null">final_price = #{finalPrice},</if>
+            <if test="usedCouponId != null">used_coupon_id = #{usedCouponId},</if>
+            <if test="creationDate != null">creation_date = #{creationDate},</if>
+        </trim>
+        where order_id = #{orderId}
+    </update>
+
+    <delete id="deleteOrderByOrderId" parameterType="String">
+        delete from order where order_id = #{orderId}
+    </delete>
+
+    <delete id="deleteOrderByOrderIds" parameterType="String">
+        delete from order where order_id in 
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+</mapper>

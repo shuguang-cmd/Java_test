@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.discount_coupon.mapper.DiscountCouponMapper">
+    
+    <resultMap type="DiscountCoupon" id="DiscountCouponResult">
+        <result property="couponId"    column="coupon_id"    />
+        <result property="discountRate"    column="discount_rate"    />
+    </resultMap>
+
+    <sql id="selectDiscountCouponVo">
+        select coupon_id, discount_rate from discount_coupon
+    </sql>
+
+    <select id="selectDiscountCouponList" parameterType="DiscountCoupon" resultMap="DiscountCouponResult">
+        <include refid="selectDiscountCouponVo"/>
+        <where>  
+            <if test="discountRate != null "> and discount_rate = #{discountRate}</if>
+        </where>
+    </select>
+    
+    <select id="selectDiscountCouponByCouponId" parameterType="String" resultMap="DiscountCouponResult">
+        <include refid="selectDiscountCouponVo"/>
+        where coupon_id = #{couponId}
+    </select>
+
+    <insert id="insertDiscountCoupon" parameterType="DiscountCoupon">
+        insert into discount_coupon
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="couponId != null">coupon_id,</if>
+            <if test="discountRate != null">discount_rate,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="couponId != null">#{couponId},</if>
+            <if test="discountRate != null">#{discountRate},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDiscountCoupon" parameterType="DiscountCoupon">
+        update discount_coupon
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="discountRate != null">discount_rate = #{discountRate},</if>
+        </trim>
+        where coupon_id = #{couponId}
+    </update>
+
+    <delete id="deleteDiscountCouponByCouponId" parameterType="String">
+        delete from discount_coupon where coupon_id = #{couponId}
+    </delete>
+
+    <delete id="deleteDiscountCouponByCouponIds" parameterType="String">
+        delete from discount_coupon where coupon_id in 
+        <foreach item="couponId" collection="array" open="(" separator="," close=")">
+            #{couponId}
+        </foreach>
+    </delete>
+</mapper>
